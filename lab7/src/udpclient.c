@@ -9,21 +9,25 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#define SERV_PORT 20001
-#define BUFSIZE 1024
+//#define SERV_PORT 20001
+//#define BUFSIZE 1024
 #define SADDR struct sockaddr
 #define SLEN sizeof(struct sockaddr_in)
 
 int main(int argc, char **argv) {
   int sockfd, n;
+
+  if (argc != 4) {
+      printf("Usage: %s <IP> <PORT> <BUFSIZE>\n", argv[0]);
+      exit(1);
+  }
+
+  int SERV_PORT = atoi(argv[2]);
+  int BUFSIZE = atoi(argv[3]);
+
   char sendline[BUFSIZE], recvline[BUFSIZE + 1];
   struct sockaddr_in servaddr;
   struct sockaddr_in cliaddr;
-
-  if (argc != 2) {
-    printf("usage: client <IPaddress of server>\n");
-    exit(1);
-  }
 
   memset(&servaddr, 0, sizeof(servaddr));
   servaddr.sin_family = AF_INET;
@@ -46,10 +50,14 @@ int main(int argc, char **argv) {
       exit(1);
     }
 
-    if (recvfrom(sockfd, recvline, BUFSIZE, 0, NULL, NULL) == -1) {
-      perror("recvfrom problem");
-      exit(1);
+    int received = recvfrom(sockfd, recvline, BUFSIZE, 0, NULL, NULL);
+
+    if (received == -1) {
+        perror("recvfrom problem");
+        exit(1);
     }
+
+    recvline[received] = '\0';
 
     printf("REPLY FROM SERVER= %s\n", recvline);
   }

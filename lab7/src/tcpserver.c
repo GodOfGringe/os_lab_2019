@@ -7,16 +7,24 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#define SERV_PORT 10050
-#define BUFSIZE 100
+//#define SERV_PORT 10050
+//#define BUFSIZE 100
 #define SADDR struct sockaddr
 
-int main() {
-  const size_t kSize = sizeof(struct sockaddr_in);
+int main(int argc, char *argv[]) {
+    const size_t kSize = sizeof(struct sockaddr_in);
 
-  int lfd, cfd;
-  int nread;
-  char buf[BUFSIZE];
+    if (argc != 3) {
+        printf("Usage: %s <PORT> <BUFSIZE>\n", argv[0]);
+        exit(1);
+    }
+
+    int SERV_PORT = atoi(argv[1]);
+    int BUFSIZE = atoi(argv[2]);
+
+    int lfd, cfd;
+    int nread;
+    char buf[BUFSIZE];
   struct sockaddr_in servaddr;
   struct sockaddr_in cliaddr;
 
