@@ -1,0 +1,41 @@
+# docker-compose.yml — задание 2: MinIO (локальный S3) + контейнер с бенчмарком
+services:
+  minio:
+    # Официальный образ minio/minio удалён с Docker Hub,
+    # pgsty/minio — сборка того же MinIO с тем же интерфейсом
+    image: pgsty/minio:latest
+    container_name: bench-minio
+    ports:
+      - '9000:9000'   # S3 API
+      - '9001:9001'   # веб-консоль
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    command: server /data --console-address ':9001'
+    volumes:
+      - minio_data:/data
+    healthcheck:      # контейнер считается готовым, когда MinIO отвечает
+      test: ['CMD', 'curl', '-f', 'http://localhost:9000/minio/health/live']
+      interval: 5s
+      retries: 10
+
+  bench:
+    build: .
+    privileged: true  # нужно, чтобы внутри контейнера работал FUSE
+    devices:
+      - /dev/fuse
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: benchmark
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin123
+      AWS_DEFAULT_REGION: us-east-1
+    volumes:
+      - .:/bench      # код бенчмарка и папка results/
+    command: bash run.sh
+
+volumes:
+  minio_data:

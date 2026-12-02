@@ -1,0 +1,5 @@
+services:
+  bench:
+    network_mode: "service:minio"
+    environment:
+      S3_ENDPOINT: http://127.0.0.1:9000
